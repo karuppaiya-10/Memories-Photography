@@ -1,0 +1,34 @@
+﻿# Environments & Secrets
+.env
+.env.*
+!.env.example
+
+# Databases & Data Dumps
+*.sqlite3
+*.db
+datadump.json
+
+# Python / Django
+venv/
+.venv/
+__pycache__/
+*.pyc
+staticfiles/
+media/
+
+# Node / Vite / React
+node_modules/
+client/node_modules/
+client/dist/
+/package-lock.json
+
+# Logs, Artifacts & Tool Metadata
+*.log
+artifacts_screens/
+.kilo/
+client/public/test_*.png
+client/build_*.txt
+
+# OS
+.DS_Store
+Thumbs.db

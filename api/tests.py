@@ -1,0 +1,154 @@
+from django.test import TestCase
+from django.urls import reverse
+from rest_framework.test import APITestCase, APIClient
+from rest_framework import status
+from django.contrib.auth.models import User
+from api.models import Post, Photographer
+from django.utils import timezone
+
+
+class PostModelTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.photographer = Photographer.objects.create(
+            name='Test Photographer',
+            title='Test Title',
+            bio='Test bio',
+            location='Test Location',
+        )
+
+    def test_post_creation(self):
+        post = Post.objects.create(
+            title='Test Blog Post',
+            slug='test-blog-post',
+            excerpt='This is a test excerpt.',
+            content='This is the full content of the test blog post.',
+            author=self.photographer,
+            status='published',
+        )
+        self.assertEqual(post.title, 'Test Blog Post')
+        self.assertEqual(post.slug, 'test-blog-post')
+        self.assertEqual(post.status, 'published')
+        self.assertEqual(post.author.name, 'Test Photographer')
+
+    def test_post_str(self):
+        post = Post.objects.create(
+            title='Test Blog Post',
+            slug='test-blog-post',
+            excerpt='This is a test excerpt.',
+            content='Full content.',
+            status='draft',
+        )
+        self.assertEqual(str(post), 'Test Blog Post')
+
+    def test_post_ordering(self):
+        date1 = timezone.now()
+        post1 = Post.objects.create(
+            title='Older Post',
+            slug='older-post',
+            excerpt='Excerpt 1',
+            content='Content 1',
+            published_date=date1,
+            status='published',
+        )
+        date2 = timezone.now()
+        post2 = Post.objects.create(
+            title='Newer Post',
+            slug='newer-post',
+            excerpt='Excerpt 2',
+            content='Content 2',
+            published_date=date2,
+            status='published',
+        )
+        posts = Post.objects.all()
+        self.assertEqual(posts.first().title, 'Newer Post')
+        self.assertEqual(posts.last().title, 'Older Post')
+
+
+class PublicPostViewSetTest(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.photographer = Photographer.objects.create(
+            name='Test Photographer',
+            title='Test Title',
+            bio='Test bio',
+            location='Test Location',
+        )
+        cls.post1 = Post.objects.create(
+            title='Published Post',
+            slug='published-post',
+            excerpt='Published excerpt',
+            content='Published content',
+            author=cls.photographer,
+            published_date=timezone.now(),
+            status='published',
+        )
+        cls.post2 = Post.objects.create(
+            title='Draft Post',
+            slug='draft-post',
+            excerpt='Draft excerpt',
+            content='Draft content',
+            author=cls.photographer,
+            published_date=timezone.now(),
+            status='draft',
+        )
+
+    def test_list_posts(self):
+        client = APIClient()
+        response = client.get('/api/posts/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data['results']), 1)
+        self.assertEqual(response.data['results'][0]['title'], 'Published Post')
+
+    def test_retrieve_post(self):
+        client = APIClient()
+        response = client.get(f'/api/posts/{self.post1.id}/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['title'], 'Published Post')
+        self.assertEqual(response.data['content'], 'Published content')
+
+    def test_draft_not_accessible(self):
+        client = APIClient()
+        response = client.get(f'/api/posts/{self.post2.id}/')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_pagination(self):
+        Post.objects.all().delete()
+        for i in range(20):
+            Post.objects.create(
+                title=f'Post {i}',
+                slug=f'post-{i}',
+                excerpt=f'Excerpt {i}',
+                content=f'Content {i}',
+                status='published',
+                published_date=timezone.now(),
+            )
+        client = APIClient()
+        response = client.get('/api/posts/?page_size=5&page=2')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data['results']), 5)
+        self.assertIsNotNone(response.data['next'])
+        self.assertIsNotNone(response.data['previous'])
+
+    def test_pagination_max_page_size(self):
+        client = APIClient()
+        response = client.get('/api/posts/?page_size=100')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertLessEqual(len(response.data['results']), 20)
+
+    def test_public_access_no_auth(self):
+        client = APIClient()
+        response = client.get('/api/posts/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_empty_list(self):
+        Post.objects.all().delete()
+        client = APIClient()
+        response = client.get('/api/posts/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['results'], [])
+
+    def test_invalid_page(self):
+        client = APIClient()
+        response = client.get('/api/posts/?page=999')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)

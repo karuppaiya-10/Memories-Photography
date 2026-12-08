@@ -1,0 +1,22 @@
+{
+  "name": "memories-photography-trichy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Memories Photography Trichy - Premium cinematic photography website",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^1.20.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-router-dom": "^6.30.6"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.1.1",
+    "vite": "^8.3.1"
+  }
+}

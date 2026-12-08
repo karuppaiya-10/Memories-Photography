@@ -1,0 +1,370 @@
+/* CSS Custom Properties are in variables.css (imported via index.css) */
+
+/* Navbar */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 0;
+  transition: var(--transition-slow);
+  z-index: 1000;
+  background: transparent;
+}
+
+.navbar.scrolled {
+  background: #000000;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--color-border-gold);
+  padding: 12px 0;
+}
+
+.navbar-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+@media (max-width: 1024px) {
+  .navbar-container {
+    padding: 0 36px;
+  }
+
+  .footer-container {
+    padding: 0 36px;
+  }
+
+  .nav-menu {
+    gap: 24px;
+  }
+}
+
+.navbar-logo {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--color-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.navbar-logo span {
+  color: var(--color-gold);
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-logo-img {
+  height: 68px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  transition: var(--transition-fast);
+}
+
+.navbar-tagline {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+@media (max-width: 1024px) {
+  .navbar-logo-img {
+    height: 58px;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar-logo-img {
+    height: 46px;
+    max-width: 150px;
+  }
+
+  .footer-logo {
+    height: 48px;
+  }
+}
+
+/* Desktop nav */
+.nav-menu {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+}
+
+.nav-link {
+  color: var(--color-text-secondary);
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  position: relative;
+  padding: 8px 0;
+  transition: var(--transition);
+}
+
+.nav-link:hover {
+  color: var(--color-text);
+}
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--color-gold);
+}
+
+.nav-link:hover::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--color-gold-light);
+}
+
+.nav-admin {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0;
+  transition: var(--transition-fast);
+}
+
+.nav-admin:hover {
+  color: var(--color-gold);
+  border-color: var(--color-gold);
+  background: var(--color-gold-faint);
+}
+
+/* Mobile toggle */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  width: 28px;
+  height: 22px;
+  justify-content: space-between;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  outline: none;
+  z-index: 1001;
+}
+
+.nav-toggle span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: var(--color-text);
+  transition: var(--transition);
+}
+
+.nav-toggle.active span:nth-child(1) {
+  transform: rotate(45deg) translate(5px, 6px);
+}
+
+.nav-toggle.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(5px, -6px);
+}
+
+/* Footer */
+.site-footer {
+  background: linear-gradient(180deg, var(--color-bg-dark) 0%, var(--color-bg) 100%);
+  border-top: 1px solid var(--color-border-gold);
+  padding: 60px 0 30px;
+}
+
+.footer-container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 40px;
+  margin-bottom: 40px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.footer-brand-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-brand-col h3 {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  letter-spacing: 0.1em;
+  color: var(--color-text);
+}
+
+.footer-logo {
+  height: 64px;
+  width: auto;
+}
+
+.footer-tagline {
+  font-size: 0.75rem;
+  color: var(--color-gold-light);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.footer-tagline-desc {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+/* Old footer styles - kept for any remaining references */
+
+.footer-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+.footer-col h4 {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  color: var(--color-text-muted);
+}
+
+.footer-col ul li {
+  margin-bottom: 10px;
+}
+
+.footer-col a {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+
+.footer-col a:hover {
+  color: var(--color-gold);
+}
+
+.footer-bottom {
+  text-align: center;
+  padding-top: 30px;
+  border-top: 1px solid var(--color-border);
+}
+
+.footer-bottom p {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nav-toggle {
+    display: flex;
+  }
+
+  .navbar {
+    padding: 14px 0;
+  }
+
+  .navbar-container {
+    padding: 0 20px;
+  }
+
+  .footer-container {
+    padding: 0 20px;
+  }
+
+  .nav-menu {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    height: 100vh;
+    height: 100dvh;
+    width: 280px;
+    max-width: 80vw;
+    background: var(--color-bg-dark);
+    flex-direction: column;
+    gap: 0;
+    padding-top: 80px;
+    transition: var(--transition);
+    border-left: 1px solid var(--color-border-gold);
+    z-index: 1000;
+  }
+
+  .nav-menu.open {
+    right: 0;
+  }
+
+  .nav-menu li {
+    margin-bottom: 0;
+  }
+
+  .nav-link {
+    display: block;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .nav-admin {
+    display: block;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .footer-logo {
+    height: 40px;
+  }
+}
+
+@media (max-width: 360px) {
+  .navbar-container {
+    padding: 0 14px;
+  }
+
+  .navbar-logo-img {
+    height: 38px;
+    max-width: 125px;
+  }
+}
+
+.nav-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 999;
+}
