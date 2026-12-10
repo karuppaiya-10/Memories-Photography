@@ -76,20 +76,22 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
 
 
 class GalleryImageSerializer(serializers.ModelSerializer):
-    image = serializers.SerializerMethodField()
+    image = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = GalleryImage
         fields = ['id', 'image', 'caption', 'project', 'category',
                   'is_featured', 'upload_date', 'order']
 
-    def get_image(self, obj):
+    def to_representation(self, obj):
+        ret = super().to_representation(obj)
         if obj.image:
             request = self.context.get('request')
             if request:
-                return request.build_absolute_uri(obj.image.url)
-            return obj.image.url
-        return None
+                ret['image'] = request.build_absolute_uri(obj.image.url)
+            else:
+                ret['image'] = obj.image.url
+        return ret
 
 
 class GalleryCategorySerializer(serializers.Serializer):

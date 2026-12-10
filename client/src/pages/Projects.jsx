@@ -85,7 +85,7 @@ const Projects = () => {
 
             <img
               src="/images/project-hero-camera.jpg"
-              alt="Camera Art"
+              alt="Professional photography camera at Memories Photography Trichy"
               className="projects-hero-cam-art"
             />
           </header>
@@ -97,7 +97,7 @@ const Projects = () => {
                 <div className="project-card-image-wrap">
                   <img
                     src={project.image}
-                    alt={project.title}
+                    alt={`${project.title} photography by Memories Photography Trichy`}
                     loading="lazy"
                   />
                 </div>
