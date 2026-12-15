@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Photographer, Service, Project, GalleryImage, Testimonial, ContactMessage, SiteSettings, Post
+from .models import Photographer, Service, GalleryImage, Testimonial, ContactMessage, SiteSettings, Post
 
 
 class PhotographerSerializer(serializers.ModelSerializer):
@@ -26,61 +26,12 @@ class ServiceSerializer(serializers.ModelSerializer):
                   'is_active', 'order', 'duration']
 
 
-class ProjectListSerializer(serializers.ModelSerializer):
-    cover_image = serializers.SerializerMethodField()
-    image_count = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Project
-        fields = ['id', 'title', 'slug', 'description', 'category', 'cover_image',
-                  'date', 'location', 'is_featured', 'order', 'image_count']
-
-    def get_cover_image(self, obj):
-        if obj.cover_image:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.cover_image.url)
-            return obj.cover_image.url
-        return None
-
-    def get_image_count(self, obj):
-        return obj.gallery_images.count()
-
-
-class ProjectDetailSerializer(serializers.ModelSerializer):
-    cover_image = serializers.ImageField(required=False, allow_null=True)
-    gallery_images = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Project
-        fields = ['id', 'title', 'slug', 'description', 'category', 'cover_image',
-                  'date', 'location', 'is_featured', 'order', 'gallery_images']
-
-    def to_representation(self, obj):
-        ret = super().to_representation(obj)
-        if obj.cover_image:
-            request = self.context.get('request')
-            if request:
-                ret['cover_image'] = request.build_absolute_uri(obj.cover_image.url)
-            else:
-                ret['cover_image'] = obj.cover_image.url
-        return ret
-
-    def get_gallery_images(self, obj):
-        request = self.context.get('request')
-        images = obj.gallery_images.all()
-        return [
-            request.build_absolute_uri(img.image.url) if request else img.image.url
-            for img in images
-        ]
-
-
 class GalleryImageSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = GalleryImage
-        fields = ['id', 'image', 'caption', 'project', 'category',
+        fields = ['id', 'image', 'caption', 'category',
                   'is_featured', 'upload_date', 'order']
 
     def to_representation(self, obj):

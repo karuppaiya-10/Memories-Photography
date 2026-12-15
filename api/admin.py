@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import (
-    Photographer, Service, Project, GalleryImage,
+    Photographer, Service, GalleryImage,
     Testimonial, ContactMessage, SiteSettings, Post
 )
 
@@ -19,18 +19,10 @@ class ServiceAdmin(admin.ModelAdmin):
     list_per_page = 20
 
 
-@admin.register(Project)
-class ProjectAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'date', 'is_featured')
-    list_filter = ('category', 'is_featured')
-    prepopulated_fields = {'slug': ('title',)}
-    list_per_page = 20
-
-
 @admin.register(GalleryImage)
 class GalleryImageAdmin(admin.ModelAdmin):
-    list_display = ('caption', 'project', 'category', 'is_featured', 'upload_date')
-    list_filter = ('category', 'is_featured', 'project')
+    list_display = ('caption', 'category', 'is_featured', 'upload_date')
+    list_filter = ('category', 'is_featured')
     list_per_page = 20
 
 

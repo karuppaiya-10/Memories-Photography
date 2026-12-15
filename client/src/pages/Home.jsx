@@ -1,15 +1,19 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../contexts/DataContext';
+import { usePageSEO } from '../hooks/usePageSEO';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Button from '../components/ui/Button';
 
 const Home = () => {
   const { siteSettings, photographer, loading } = useData();
 
-  useEffect(() => {
-    document.title = 'Memories Photography Trichy - Capturing Moments, Creating Memories.';
-  }, []);
+  usePageSEO({
+    title: 'Memories Photography Trichy | Wedding & Candid Photography',
+    description:
+      'Memories Photography Trichy offers luxury Wedding Photography in Trichy, Candid Photography, Pre-Wedding Photography, and cinematic storytelling across Tamil Nadu.',
+    canonicalPath: '/',
+  });
 
   if (loading) return <LoadingSpinner />;
 
@@ -50,8 +54,8 @@ const Home = () => {
             {photographer?.location || 'Trichy, Tamil Nadu'} &#8226; Premium Cinematographic Photography
           </p>
           <div className="hero-cta">
-            <Link to="/projects">
-              <Button variant="outline" size="lg">Explore Our Work</Button>
+            <Link to="/services">
+              <Button variant="outline" size="lg">Explore Services</Button>
             </Link>
             <Link to="/contact">
               <Button variant="outline" size="lg">Book a Session</Button>

@@ -5,7 +5,7 @@ import Footer from './Footer';
 
 const Layout = () => {
   const location = useLocation();
-  const hideFooter = location.pathname === '/' || location.pathname === '/about' || location.pathname === '/services' || location.pathname === '/contact' || location.pathname.startsWith('/projects');
+  const hideFooter = location.pathname === '/' || location.pathname === '/about' || location.pathname === '/services' || location.pathname === '/contact';
 
   return (
     <>

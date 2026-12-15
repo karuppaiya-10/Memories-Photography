@@ -2,9 +2,9 @@ from django.contrib import admin
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from .views import (
-    AdminPhotographerViewSet, AdminServiceViewSet, AdminProjectViewSet,
+    AdminPhotographerViewSet, AdminServiceViewSet,
     AdminGalleryImageViewSet, AdminTestimonialViewSet, AdminContactMessageViewSet,
-    AdminSiteSettingsViewSet, PublicProjectViewSet, PublicGalleryViewSet,
+    AdminSiteSettingsViewSet, PublicGalleryViewSet,
     home_data, gallery_categories, submit_contact, admin_login, admin_stats,
     PublicServiceListView, PublicTestimonialListView, PublicSiteSettingsView,
     PublicPhotographerView, PublicPostViewSet
@@ -14,13 +14,11 @@ from .views import (
 router = DefaultRouter()
 router.register(r'admin/photographer', AdminPhotographerViewSet, basename='admin-photographer')
 router.register(r'admin/services', AdminServiceViewSet, basename='admin-service')
-router.register(r'admin/projects', AdminProjectViewSet, basename='admin-project')
 router.register(r'admin/gallery', AdminGalleryImageViewSet, basename='admin-galleryimage')
 router.register(r'admin/testimonials', AdminTestimonialViewSet, basename='admin-testimonial')
 router.register(r'admin/messages', AdminContactMessageViewSet, basename='admin-contactmessage')
 router.register(r'admin/settings', AdminSiteSettingsViewSet, basename='admin-sitesettings')
 
-router.register(r'projects', PublicProjectViewSet, basename='public-project')
 router.register(r'gallery', PublicGalleryViewSet, basename='public-galleryimage')
 router.register(r'posts', PublicPostViewSet, basename='public-post')
 

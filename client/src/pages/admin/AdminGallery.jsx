@@ -18,12 +18,10 @@ const AdminGallery = () => {
   const [showUpload, setShowUpload] = useState(false);
   const [editingImage, setEditingImage] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [projects, setProjects] = useState([]);
   const [formData, setFormData] = useState({
     image: null,
     caption: '',
     category: 'wedding',
-    project: '',
     is_featured: false,
   });
   const [imagePreview, setImagePreview] = useState(null);
@@ -37,14 +35,9 @@ const AdminGallery = () => {
     setLoading(true);
     setError('');
     try {
-      const [galleryRes, projectsRes] = await Promise.all([
-        api.get('/admin/gallery/'),
-        api.get('/admin/projects/'),
-      ]);
+      const galleryRes = await api.get('/admin/gallery/');
       const galleryData = galleryRes.data.results || galleryRes.data;
-      const projectsData = projectsRes.data.results || projectsRes.data;
       setImages(Array.isArray(galleryData) ? galleryData : []);
-      setProjects(Array.isArray(projectsData) ? projectsData : []);
     } catch (err) {
       setError('Failed to load gallery data.');
     } finally {
@@ -82,7 +75,6 @@ const AdminGallery = () => {
       image: null,
       caption: '',
       category: 'wedding',
-      project: '',
       is_featured: false,
     });
     setImagePreview(null);
@@ -99,7 +91,6 @@ const AdminGallery = () => {
       image: null,
       caption: image.caption || '',
       category: image.category || 'wedding',
-      project: image.project || '',
       is_featured: image.is_featured || false,
     });
     setImagePreview(image.image || null);
@@ -141,9 +132,6 @@ const AdminGallery = () => {
       }
       payload.append('caption', formData.caption);
       payload.append('category', formData.category);
-      if (formData.project) {
-        payload.append('project', formData.project);
-      }
       payload.append('is_featured', formData.is_featured);
 
       if (editingImage) {
@@ -238,22 +226,6 @@ const AdminGallery = () => {
                   {CATEGORY_CHOICES.map((c) => (
                     <option key={c.value} value={c.value}>
                       {c.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label>Project</label>
-                <select
-                  name="project"
-                  value={formData.project}
-                  onChange={handleInputChange}
-                >
-                  <option value="">None</option>
-                  {projects.map((project) => (
-                    <option key={project.id} value={project.id}>
-                      {project.title}
                     </option>
                   ))}
                 </select>

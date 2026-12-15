@@ -1,17 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Lightbox from '../components/ui/Lightbox';
 import { galleryImages, galleryCategories } from '../data/galleryData';
 import { StaggerChildren } from '../components/ui/ScrollReveal';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 const Gallery = () => {
   const [activeCategory, setActiveCategory] = useState('all');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
-  useEffect(() => {
-    document.title = 'Gallery - Memories Photography Trichy';
-  }, []);
+  usePageSEO({
+    title: 'Photo Gallery | Wedding & Candid Photography in Trichy',
+    description:
+      'Browse the photo gallery of Memories Photography Trichy featuring Wedding Photography in Trichy, Candid Photography, couple portraits, and cultural celebrations.',
+    canonicalPath: '/gallery',
+  });
 
   const filteredImages = activeCategory === 'all'
     ? galleryImages

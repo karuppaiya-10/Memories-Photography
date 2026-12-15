@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import api from '../api/client';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -13,9 +14,12 @@ const Contact = () => {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    document.title = 'Contact Us — Memories Photography Trichy';
-  }, []);
+  usePageSEO({
+    title: 'Contact & Book a Photoshoot | Memories Photography Trichy',
+    description:
+      'Contact Memories Photography Trichy to book Wedding Photography in Trichy, Pre-Wedding Photography, or Event Photography in Trichy. Request a custom quote today.',
+    canonicalPath: '/contact',
+  });
 
   const handleChange = (e) => {
     const { name, value } = e.target;

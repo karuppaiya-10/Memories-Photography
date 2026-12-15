@@ -1,10 +1,14 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 const About = () => {
-  useEffect(() => {
-    document.title = 'About Us - Memories Photography Trichy';
-  }, []);
+  usePageSEO({
+    title: 'About Memories Photography Trichy | Our Story & Photographer',
+    description:
+      'Learn about Memories Photography Trichy and founder Surendar D. Discover our creative approach to Candid Photography, natural portraits, and timeless visual stories.',
+    canonicalPath: '/about',
+  });
 
   return (
     <div className="page about-page">

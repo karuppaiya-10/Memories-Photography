@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/client';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 // Minimalist scalable SVG Icons matching the mockup
 const ServiceIcon = ({ type }) => {
@@ -244,8 +245,14 @@ const servicesData = [
 const Services = () => {
   const [services, setServices] = useState(servicesData);
 
+  usePageSEO({
+    title: 'Photography Services & Packages | Memories Photography Trichy',
+    description:
+      'Explore Wedding Photography in Trichy, Pre-Wedding Photography, Candid Photography, Event Photography in Trichy, maternity, baby, drone, and studio packages.',
+    canonicalPath: '/services',
+  });
+
   useEffect(() => {
-    document.title = 'Services — Memories Photography';
     api.get('/services-list/')
       .then((res) => {
         const data = res.data.results || res.data;
@@ -308,7 +315,7 @@ const Services = () => {
           {services.map((item) => (
             <article key={item.id} className="service-mockup-card">
               <div className="service-card-thumbnail-wrap">
-                <img src={item.img} alt={item.title} loading="lazy" />
+                <img src={item.img} alt={`${item.title} services by Memories Photography Trichy`} loading="lazy"/>
               </div>
 
               <div className="service-card-header-row">

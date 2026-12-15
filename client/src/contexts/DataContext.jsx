@@ -13,7 +13,6 @@ export const DataProvider = ({ children }) => {
   const [siteSettings, setSiteSettings] = useState(null);
   const [photographer, setPhotographer] = useState(null);
   const [services, setServices] = useState([]);
-  const [featuredProjects, setFeaturedProjects] = useState([]);
   const [featuredGallery, setFeaturedGallery] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -27,14 +26,12 @@ export const DataProvider = ({ children }) => {
         siteRes,
         photoRes,
         servicesRes,
-        projectsRes,
         galleryRes,
         testimonialsRes,
       ] = await Promise.allSettled([
         api.get('/site-settings/'),
         api.get('/photographer/'),
         api.get('/services-list/'),
-        api.get('/projects/?is_featured=True'),
         api.get('/gallery/?is_featured=True'),
         api.get('/testimonials-list/'),
       ]);
@@ -42,7 +39,6 @@ export const DataProvider = ({ children }) => {
       if (siteRes.status === 'fulfilled') setSiteSettings(siteRes.value.data);
       if (photoRes.status === 'fulfilled') setPhotographer(photoRes.value.data);
       if (servicesRes.status === 'fulfilled') setServices(servicesRes.value.data.results || []);
-      if (projectsRes.status === 'fulfilled') setFeaturedProjects(projectsRes.value.data.results || []);
       if (galleryRes.status === 'fulfilled') setFeaturedGallery(galleryRes.value.data.results || []);
       if (testimonialsRes.status === 'fulfilled') setTestimonials(testimonialsRes.value.data.results || []);
     } catch (err) {
@@ -62,7 +58,6 @@ export const DataProvider = ({ children }) => {
         siteSettings,
         photographer,
         services,
-        featuredProjects,
         featuredGallery,
         testimonials,
         loading,

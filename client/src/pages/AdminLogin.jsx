@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 const AdminLogin = () => {
   const [username, setUsername] = useState('');
@@ -11,9 +12,10 @@ const AdminLogin = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    document.title = 'Admin Login — Memories Photography Trichy';
-  }, []);
+  usePageSEO({
+    title: 'Admin Login — Memories Photography Trichy',
+    noindex: true,
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();

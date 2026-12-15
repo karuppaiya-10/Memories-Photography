@@ -5,12 +5,12 @@ from django.contrib.auth import authenticate
 from rest_framework.authtoken.models import Token
 from django.db.models import Count
 from .models import (
-    Photographer, Service, Project, GalleryImage,
+    Photographer, Service, GalleryImage,
     Testimonial, ContactMessage, SiteSettings, Post
 )
 from .serializers import (
-    PhotographerSerializer, ServiceSerializer, ProjectListSerializer,
-    ProjectDetailSerializer, GalleryImageSerializer, TestimonialSerializer,
+    PhotographerSerializer, ServiceSerializer,
+    GalleryImageSerializer, TestimonialSerializer,
     ContactMessageSerializer, SiteSettingsSerializer, PostSerializer
 )
 
@@ -32,7 +32,6 @@ def home_data(request):
     except Photographer.DoesNotExist:
         photographer = None
     services = Service.objects.filter(is_active=True).order_by('order')[:6]
-    featured_projects = Project.objects.filter(is_featured=True)[:6]
     try:
         featured_gallery = GalleryImage.objects.filter(is_featured=True)[:8]
     except GalleryImage.DoesNotExist:
@@ -45,7 +44,6 @@ def home_data(request):
         'site': SiteSettingsSerializer(site, context=context).data if site else None,
         'photographer': PhotographerSerializer(photographer, context=context).data if photographer else None,
         'services': ServiceSerializer(services, many=True, context=context).data,
-        'featured_projects': ProjectListSerializer(featured_projects, many=True, context=context).data,
         'featured_gallery': GalleryImageSerializer(featured_gallery, many=True, context=context).data,
         'testimonials': TestimonialSerializer(testimonials, many=True, context=context).data,
     })
@@ -84,17 +82,6 @@ class AdminServiceViewSet(viewsets.ModelViewSet):
     queryset = Service.objects.all()
     serializer_class = ServiceSerializer
     permission_classes = [permissions.IsAuthenticated]
-
-
-class AdminProjectViewSet(viewsets.ModelViewSet):
-    queryset = Project.objects.all()
-    serializer_class = ProjectDetailSerializer
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get_serializer_class(self):
-        if self.action == 'list':
-            return ProjectListSerializer
-        return ProjectDetailSerializer
 
 
 class AdminGalleryImageViewSet(viewsets.ModelViewSet):
@@ -142,17 +129,6 @@ class PublicPostViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = PostSerializer
     permission_classes = [permissions.AllowAny]
     pagination_class = StandardPagination
-
-
-class PublicProjectViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Project.objects.all()
-    serializer_class = ProjectListSerializer
-    permission_classes = [permissions.AllowAny]
-
-    def get_serializer_class(self):
-        if self.action == 'retrieve':
-            return ProjectDetailSerializer
-        return ProjectListSerializer
 
 
 class PublicGalleryViewSet(viewsets.ReadOnlyModelViewSet):
@@ -228,7 +204,6 @@ def admin_login(request):
 @permission_classes([permissions.IsAuthenticated])
 def admin_stats(request):
     return Response({
-        'projects': Project.objects.count(),
         'gallery_images': GalleryImage.objects.count(),
         'services': Service.objects.count(),
         'testimonials': Testimonial.objects.count(),

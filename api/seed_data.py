@@ -36,51 +36,6 @@ LOCATIONS = [
     'Hampi, Karnataka',
 ]
 
-PROJECTS = [
-    {
-        'title': 'Traditional Wedding',
-        'category': 'wedding',
-        'description': 'The timeless beauty of a traditional Tamil wedding — the glow of the kanyadaanam, the exchange of garlands, and the joy on every face as two families unite in love.',
-        'location': 'Trichy, Tamil Nadu',
-        'is_featured': True,
-    },
-    {
-        'title': 'Temple Wedding',
-        'category': 'cultural',
-        'description': 'An intimate temple wedding, where ancient Vedic rituals are performed under the divine gaze of the deities. The sacred thread ceremony, the holy fire, and the blessing of the elders.',
-        'location': 'Thanjavur, Tamil Nadu',
-        'is_featured': True,
-    },
-    {
-        'title': 'Pre-Wedding Stories',
-        'category': 'wedding',
-        'description': 'Two souls, one story. Pre-wedding portraits capturing the anticipation, laughter, and quiet moments before the big day — set against the golden landscapes of Tamil Nadu.',
-        'location': 'Ooty, Tamil Nadu',
-        'is_featured': True,
-    },
-    {
-        'title': 'Couple Portraits',
-        'category': 'portrait',
-        'description': 'Intimate couple portraits in the golden hour, capturing the connection, the laughter, and the love that grows between two people.',
-        'location': 'Mahabalipuram',
-        'is_featured': True,
-    },
-    {
-        'title': 'Cultural Celebration',
-        'category': 'cultural',
-        'description': 'A vibrant celebration of Tamil culture — the colours of the veshti, the rhythm of the nadaswaram, and the joy of community gathered in tradition.',
-        'location': 'Trichy, Tamil Nadu',
-        'is_featured': False,
-    },
-    {
-        'title': 'Birthday Celebration',
-        'category': 'event',
-        'description': 'Marking another year of life with family, friends, cake, and countless smiles. Every laugh line and tear of joy captured in perfect light.',
-        'location': 'Chennai, Tamil Nadu',
-        'is_featured': False,
-    },
-]
-
 SERVICES = [
     {
         'title': 'Wedding Photography',
@@ -227,12 +182,11 @@ def image_to_file(img, filename):
 def run():
     # Clear existing data
     from api.models import (
-        Photographer, Service, Project, GalleryImage,
+        Photographer, Service, GalleryImage,
         Testimonial, ContactMessage, SiteSettings, Post
     )
     Photographer.objects.all().delete()
     Service.objects.all().delete()
-    Project.objects.all().delete()
     GalleryImage.objects.all().delete()
     Testimonial.objects.all().delete()
     ContactMessage.objects.all().delete()
@@ -279,25 +233,7 @@ def run():
         s.save()
     print(f"✓ {len(SERVICES)} Services created")
 
-    # Create Projects
-    for i, proj in enumerate(PROJECTS):
-        p = Project(
-            title=proj['title'],
-            slug=proj['title'].lower().replace(' ', '-').replace(',', ''),
-            description=proj['description'],
-            category=proj['category'],
-            location=proj['location'],
-            is_featured=proj['is_featured'],
-            order=i,
-            date=f"2024-{random.randint(1,12):02d}-{random.randint(1,28):02d}",
-        )
-        cover_img = create_image((1200, 800), random.choice(BG_COLORS), proj['title'][:20])
-        p.cover_image.save(f'cover-{i+1}.jpg', image_to_file(cover_img, f'cover-{i+1}.jpg')[0], save=True)
-        p.save()
-        print(f"✓ Project created: {proj['title']}")
-
     # Create Gallery Images
-    all_projects = list(Project.objects.all())
     categories = ['wedding', 'portrait', 'travel', 'nature', 'event', 'cultural']
     gallery_captions = [
         'Golden hour warmth',
@@ -325,7 +261,6 @@ def run():
     for i in range(30):
         gi = GalleryImage(
             caption=random.choice(gallery_captions),
-            project=random.choice(all_projects),
             category=random.choice(categories),
             is_featured=random.random() > 0.7,
             order=i,
@@ -370,7 +305,7 @@ def run():
     print("\n✨ Seed data created successfully!")
     print(f"\nSite: {site.site_name}")
     print(f"Photographer: {photo.name}")
-    print(f"Portfolio: {len(Project.objects.all())} projects, {GalleryImage.objects.count()} gallery images")
+    print(f"Gallery: {GalleryImage.objects.count()} gallery images")
     print(f"Blog: {Post.objects.count()} posts")
     print("Admin: Create an admin user by running `python manage.py createsuperuser`")
 
