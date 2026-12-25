@@ -162,40 +162,9 @@ const Contact = () => {
             </a>
           </section>
 
-          {/* Main 2-Panel Section */}
+          {/* Contact Form Section */}
           <div className="contact-main-grid">
-            
-            {/* Left Panel: Photographer Picture & Business Hours */}
-            <aside className="contact-left-panel">
-              <div className="contact-panel-photo-wrap">
-                <img
-                  src="/images/contact-photographer.jpg"
-                  alt="We're Here to Help — Memories Photography"
-                />
-              </div>
-
-              <div className="contact-hours-block">
-                <div className="contact-panel-kicker">
-                  BUSINESS HOURS
-                </div>
-                <div className="contact-hours-table">
-                  <div className="contact-hour-row">
-                    <span className="hour-day">Monday - Friday</span>
-                    <span className="hour-time">9:00 AM – 7:00 PM</span>
-                  </div>
-                  <div className="contact-hour-row">
-                    <span className="hour-day">Saturday</span>
-                    <span className="hour-time">9:00 AM – 6:00 PM</span>
-                  </div>
-                  <div className="contact-hour-row">
-                    <span className="hour-day">Sunday</span>
-                    <span className="hour-time">10:00 AM – 4:00 PM</span>
-                  </div>
-                </div>
-              </div>
-            </aside>
-
-            {/* Right Panel: Send Us a Message Form */}
+            {/* Send Us a Message Form */}
             <section className="contact-right-panel" id="contact-form-card">
               <div className="contact-kicker-line">
                 SEND US A MESSAGE

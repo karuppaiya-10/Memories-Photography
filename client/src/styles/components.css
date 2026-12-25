@@ -2105,95 +2105,13 @@
   text-overflow: ellipsis;
 }
 
-/* Two Main Panels (Left Info / Right Form) */
+/* Main Contact Form Panel */
 .contact-main-grid {
   display: grid;
-  grid-template-columns: 0.88fr 1.12fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   margin-bottom: 60px;
   align-items: stretch;
-}
-
-/* Left Panel: Photographer & Hours */
-.contact-left-panel {
-  background: rgba(17, 17, 17, 0.55);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 107, 107, 0.2);
-  border-radius: 10px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-}
-
-.contact-panel-photo-wrap {
-  width: 100%;
-  height: 250px;
-  border-radius: 8px;
-  overflow: hidden;
-  position: relative;
-  margin-bottom: 24px;
-}
-
-.contact-panel-photo-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.contact-hours-block {
-  padding: 6px 10px 10px;
-  display: flex;
-  flex-direction: column;
-}
-
-.contact-panel-kicker {
-  color: #ff6b6b;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.contact-panel-kicker::after {
-  content: '';
-  display: inline-block;
-  width: 36px;
-  height: 1px;
-  background: #ff6b6b;
-}
-
-.contact-hours-table {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.contact-hour-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.88rem;
-  color: var(--color-text-secondary);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  padding-bottom: 8px;
-}
-
-.contact-hour-row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.hour-day {
-  color: var(--color-text-muted);
-}
-
-.hour-time {
-  color: var(--color-text);
-  font-weight: 500;
 }
 
 /* Right Panel: Form */
@@ -2515,25 +2433,6 @@ select.contact-input-field option {
   .contact-main-grid {
     gap: 14px;
     margin-bottom: 24px;
-  }
-  .contact-left-panel {
-    padding: 12px;
-    border-radius: 8px;
-  }
-  .contact-panel-photo-wrap {
-    height: 140px;
-    margin-bottom: 10px;
-  }
-  .contact-panel-kicker {
-    font-size: 0.68rem;
-    margin-bottom: 8px;
-  }
-  .contact-hours-table {
-    gap: 6px;
-  }
-  .contact-hour-row {
-    font-size: 0.76rem;
-    padding-bottom: 4px;
   }
   .contact-right-panel {
     padding: 16px 14px;
