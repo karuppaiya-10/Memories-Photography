@@ -3,7 +3,8 @@ from django.urls import reverse
 from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
 from django.contrib.auth.models import User
-from api.models import Post, Photographer
+from api.models import Post, Photographer, Service
+from rest_framework.authtoken.models import Token
 from django.utils import timezone
 
 
@@ -152,3 +153,61 @@ class PublicPostViewSetTest(APITestCase):
         client = APIClient()
         response = client.get('/api/posts/?page=999')
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class ServiceAdminAndPublicAPITest(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin_user = User.objects.create_user(
+            username='service_tester',
+            password='TestPassword!123',
+            is_staff=True,
+        )
+        cls.token = Token.objects.create(user=cls.admin_user)
+
+    def test_create_service_requires_auth(self):
+        client = APIClient()
+        res = client.post('/api/admin/services/', {
+            'title': 'Haldi Shoot',
+            'slug': 'haldi-shoot',
+            'price': 'Starting from ₹15,000',
+        }, format='json')
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_create_service_with_token_and_blank_description(self):
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f'Token {self.token.key}')
+        res = client.post('/api/admin/services/', {
+            'title': 'Haldi Photography',
+            'slug': 'haldi-photography',
+            'description': '',
+            'price': 'Starting from ₹18,000',
+            'duration': '3 Hours',
+            'icon': 'camera',
+            'order': 15,
+            'is_active': True,
+        }, format='json')
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(Service.objects.filter(slug='haldi-photography').exists())
+
+        # Verify visible in public services list
+        pub_res = APIClient().get('/api/services-list/?page_size=100')
+        self.assertEqual(pub_res.status_code, status.HTTP_200_OK)
+        titles = [s['title'] for s in pub_res.data['results']]
+        self.assertIn('Haldi Photography', titles)
+
+    def test_duplicate_slug_returns_clear_400(self):
+        Service.objects.create(
+            title='Existing Service',
+            slug='existing-service',
+            description='Existing desc',
+        )
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f'Token {self.token.key}')
+        res = client.post('/api/admin/services/', {
+            'title': 'Existing Service Copy',
+            'slug': 'existing-service',
+            'description': 'Copy',
+        }, format='json')
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('slug', res.data)

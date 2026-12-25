@@ -2,16 +2,59 @@ import React, { useState, useEffect } from 'react';
 import api from '../../api/client';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 
+const toSlug = (text) =>
+  String(text || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s_-]/g, '')
+    .replace(/[\s_]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+
+const formatApiError = (err, fallback) => {
+  if (err?.code === 'ECONNABORTED') {
+    return 'Request timed out. The backend server may be waking up—please try again.';
+  }
+  if (!err?.response || err?.code === 'ERR_NETWORK') {
+    return 'Cannot reach the server. Please check your internet connection or backend status.';
+  }
+  if (err.response.status === 401) {
+    return 'Your admin session has expired. Please log in again.';
+  }
+  const data = err.response.data;
+  if (!data) {
+    return `${fallback} (HTTP ${err.response.status})`;
+  }
+  if (typeof data === 'string') {
+    return `${fallback} (HTTP ${err.response.status})`;
+  }
+  if (data.detail) {
+    return String(data.detail);
+  }
+  if (data.error) {
+    return String(data.error);
+  }
+  if (typeof data === 'object') {
+    const formatted = Object.entries(data)
+      .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : String(v)}`)
+      .join(' | ');
+    return formatted || fallback;
+  }
+  return fallback;
+};
+
 const AdminServices = () => {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
 
   // Full form modal state
   const [showForm, setShowForm] = useState(false);
   const [editingService, setEditingService] = useState(null);
+  const [slugEdited, setSlugEdited] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
@@ -31,13 +74,17 @@ const AdminServices = () => {
 
   useEffect(() => {
     document.title = 'Services & Pricing — Memories Admin';
-    fetchServices();
-    if (window.location.search.includes('action=new')) {
-      handleAddNew();
-    }
+    const openNewOnLoad = window.location.search.includes('action=new');
+    fetchServices(openNewOnLoad);
   }, []);
 
-  const fetchServices = async () => {
+  const getNextOrder = (list) => {
+    if (!Array.isArray(list) || list.length === 0) return 1;
+    const maxOrder = list.reduce((max, item) => Math.max(max, Number(item.order) || 0), 0);
+    return Math.max(list.length, maxOrder) + 1;
+  };
+
+  const fetchServices = async (openNewModal = false) => {
     setLoading(true);
     setError('');
     try {
@@ -47,8 +94,28 @@ const AdminServices = () => {
       // Sort in ascending order
       list.sort((a, b) => (a.order || 0) - (b.order || 0));
       setServices(list);
+      if (openNewModal) {
+        setFormData({
+          title: '',
+          slug: '',
+          description: '',
+          icon: '',
+          price: '',
+          duration: '',
+          is_active: true,
+          order: getNextOrder(list),
+        });
+        setEditingService(null);
+        setSlugEdited(false);
+        setFormError('');
+        setShowForm(true);
+      }
     } catch (err) {
-      setError('Failed to load services. Please check backend connection.');
+      setError(formatApiError(err, 'Failed to load services. Please check backend connection.'));
+      if (openNewModal) {
+        resetForm();
+        setShowForm(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -63,10 +130,19 @@ const AdminServices = () => {
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }));
+    if (name === 'slug') {
+      setSlugEdited(true);
+    }
+    setFormData((prev) => {
+      const next = {
+        ...prev,
+        [name]: type === 'checkbox' ? checked : value,
+      };
+      if (name === 'title' && !editingService && !slugEdited) {
+        next.slug = toSlug(value);
+      }
+      return next;
+    });
   };
 
   const resetForm = () => {
@@ -78,9 +154,11 @@ const AdminServices = () => {
       price: '',
       duration: '',
       is_active: true,
-      order: services.length + 1,
+      order: getNextOrder(services),
     });
     setEditingService(null);
+    setSlugEdited(false);
+    setFormError('');
   };
 
   const handleAddNew = () => {
@@ -97,9 +175,11 @@ const AdminServices = () => {
       price: service.price || '',
       duration: service.duration || '',
       is_active: Boolean(service.is_active),
-      order: service.order || 0,
+      order: service.order ?? 0,
     });
     setEditingService(service);
+    setSlugEdited(true);
+    setFormError('');
     setShowForm(true);
   };
 
@@ -112,34 +192,39 @@ const AdminServices = () => {
       setServices((prev) => prev.filter((s) => s.id !== service.id));
       showNotification(`"${service.title}" has been deleted.`);
     } catch (err) {
-      setError('Failed to delete service.');
+      setError(formatApiError(err, 'Failed to delete service.'));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
+    setFormError('');
     setError('');
 
-    if (!formData.title.trim()) {
-      setError('Service title is required.');
+    const cleanTitle = formData.title.trim();
+    const cleanSlug = toSlug(formData.slug || cleanTitle);
+
+    if (!cleanTitle) {
+      setFormError('Service title is required.');
       setSubmitting(false);
       return;
     }
-    if (!formData.slug.trim()) {
-      setError('Slug is required.');
+    if (!cleanSlug) {
+      setFormError('Slug is required and must contain letters or numbers.');
       setSubmitting(false);
       return;
     }
 
+    const parsedOrder = parseInt(formData.order, 10);
     const payload = {
-      title: formData.title.trim(),
-      slug: formData.slug.trim(),
+      title: cleanTitle,
+      slug: cleanSlug,
       description: formData.description.trim(),
       price: formData.price.trim(),
       duration: formData.duration.trim(),
       icon: formData.icon.trim(),
-      order: parseInt(formData.order, 10) || 0,
+      order: Number.isNaN(parsedOrder) || parsedOrder < 0 ? 0 : parsedOrder,
       is_active: formData.is_active,
     };
 
@@ -163,12 +248,7 @@ const AdminServices = () => {
       setShowForm(false);
       resetForm();
     } catch (err) {
-      const errDetail = err.response?.data
-        ? Object.entries(err.response.data)
-            .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
-            .join(' | ')
-        : 'Failed to save service.';
-      setError(errDetail);
+      setFormError(formatApiError(err, 'Failed to save service. Please check the fields and try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -468,6 +548,19 @@ const AdminServices = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="service-modal-form">
+              {formError && (
+                <div className="admin-error-banner" role="alert">
+                  <span>{formError}</span>
+                  <button
+                    type="button"
+                    onClick={() => setFormError('')}
+                    className="btn-dismiss-err"
+                    aria-label="Dismiss error"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
               <div className="modal-form-grid">
                 {/* Title */}
                 <div className="form-field-wrap">
@@ -531,7 +624,7 @@ const AdminServices = () => {
                     name="order"
                     value={formData.order}
                     onChange={handleInputChange}
-                    min="1"
+                    min="0"
                     placeholder="1 to 14"
                   />
                 </div>

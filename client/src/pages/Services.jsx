@@ -123,8 +123,46 @@ const ServiceIcon = ({ type }) => {
         </svg>
       );
     default:
-      return null;
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+      );
   }
+};
+
+const getFallbackImage = (iconType = '', title = '') => {
+  const key = `${iconType} ${title}`.toLowerCase();
+  if (key.includes('video')) return '/images/services/02-wedding-videography.jpg';
+  if (key.includes('pre-wedding') || key.includes('prewedding')) return '/images/services/03-pre-wedding-photography.jpg';
+  if (key.includes('engagement') || key.includes('ring')) return '/images/services/04-engagement-photography.jpg';
+  if (key.includes('birthday') || key.includes('cake')) return '/images/services/05-birthday-photography.jpg';
+  if (key.includes('baby')) return '/images/services/06-baby-photoshoot.jpg';
+  if (key.includes('maternity') || key.includes('heart')) return '/images/services/07-maternity-photoshoot.jpg';
+  if (key.includes('outdoor') || key.includes('mountain')) return '/images/services/08-outdoor-photoshoot.jpg';
+  if (key.includes('studio')) return '/images/services/09-indoor-studio-photoshoot.jpg';
+  if (key.includes('candid')) return '/images/services/10-candid-photography.jpg';
+  if (key.includes('traditional')) return '/images/services/11-traditional-photography.jpg';
+  if (key.includes('event') || key.includes('calendar')) return '/images/services/12-event-photography.jpg';
+  if (key.includes('drone')) return '/images/services/13-drone-photography.jpg';
+  if (key.includes('product') || key.includes('box')) return '/images/services/14-product-photography.jpg';
+  return '/images/services/01-wedding-photography.jpg';
+};
+
+const normalizeSlugKey = (text = '') =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-');
+
+const formatServicePrice = (rawPrice) => {
+  if (!rawPrice || !String(rawPrice).trim()) return 'On Request';
+  const cleaned = String(rawPrice).replace(/^Starting from\s*/i, '').trim();
+  if (!cleaned) return 'On Request';
+  if (cleaned.startsWith('₹') || !/\d/.test(cleaned)) return cleaned;
+  return `₹${cleaned}`;
 };
 
 const servicesData = [
@@ -253,27 +291,43 @@ const Services = () => {
   });
 
   useEffect(() => {
-    api.get('/services-list/')
+    api.get('/services-list/?page_size=100')
       .then((res) => {
         const data = res.data.results || res.data;
         if (Array.isArray(data) && data.length > 0) {
-          const updated = servicesData.map((item) => {
+          const matchedIds = new Set();
+
+          const updatedBase = servicesData.map((item) => {
+            const expectedSlug = normalizeSlugKey(item.title);
             const match = data.find(
               (d) =>
                 (d.title && d.title.toLowerCase().trim() === item.title.toLowerCase().trim()) ||
-                parseInt(d.order) === parseInt(item.id)
+                (d.slug && d.slug.toLowerCase().trim() === expectedSlug)
             );
-            if (match && match.price) {
-              const cleanedPrice = match.price.replace(/^Starting from\s*/i, '').trim();
+            if (match) {
+              matchedIds.add(match.id);
               return {
                 ...item,
-                price: cleanedPrice,
+                title: match.title || item.title,
+                price: match.price ? match.price.replace(/^Starting from\s*/i, '').trim() : item.price,
                 description: match.description || item.description,
               };
             }
             return item;
           });
-          setServices(updated);
+
+          const addedServices = data
+            .filter((d) => !matchedIds.has(d.id))
+            .map((d) => ({
+              id: `db-${d.id}`,
+              title: d.title,
+              description: d.description || 'Custom photography package tailored to your special moments.',
+              price: formatServicePrice(d.price),
+              img: getFallbackImage(d.icon, d.title),
+              iconType: (d.icon || 'camera').toLowerCase().trim(),
+            }));
+
+          setServices([...updatedBase, ...addedServices]);
         }
       })
       .catch(() => {
@@ -333,7 +387,7 @@ const Services = () => {
                 <div className="service-card-price-group">
                   <span className="price-sub-label">Starting from</span>
                   <span className="price-main-val">
-                    {item.price.startsWith('₹') ? item.price : `₹${item.price}`}
+                    {formatServicePrice(item.price)}
                   </span>
                 </div>
                 <Link to="/contact" className="service-card-book-action">

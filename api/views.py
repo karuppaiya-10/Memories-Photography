@@ -68,6 +68,21 @@ def submit_contact(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+from rest_framework.pagination import PageNumberPagination
+
+
+class StandardPagination(PageNumberPagination):
+    page_size = 6
+    page_size_query_param = 'page_size'
+    max_page_size = 20
+
+
+class ServicePagination(PageNumberPagination):
+    page_size = 50
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+
+
 # Admin API Views
 class AdminPhotographerViewSet(viewsets.ModelViewSet):
     queryset = Photographer.objects.all()
@@ -82,6 +97,7 @@ class AdminServiceViewSet(viewsets.ModelViewSet):
     queryset = Service.objects.all()
     serializer_class = ServiceSerializer
     permission_classes = [permissions.IsAuthenticated]
+    pagination_class = ServicePagination
 
 
 class AdminGalleryImageViewSet(viewsets.ModelViewSet):
@@ -115,15 +131,6 @@ class AdminSiteSettingsViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
 
-from rest_framework.pagination import PageNumberPagination
-
-
-class StandardPagination(PageNumberPagination):
-    page_size = 6
-    page_size_query_param = 'page_size'
-    max_page_size = 20
-
-
 class PublicPostViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Post.objects.filter(status='published').order_by('-published_date')
     serializer_class = PostSerializer
@@ -147,9 +154,10 @@ class PublicGalleryViewSet(viewsets.ReadOnlyModelViewSet):
 class PublicServiceListView(generics.ListAPIView):
     serializer_class = ServiceSerializer
     permission_classes = [permissions.AllowAny]
+    pagination_class = ServicePagination
 
     def get_queryset(self):
-        return Service.objects.filter(is_active=True).order_by('order')
+        return Service.objects.filter(is_active=True).order_by('order', 'id')
 
 
 class PublicTestimonialListView(generics.ListAPIView):

@@ -24,6 +24,12 @@ class ServiceSerializer(serializers.ModelSerializer):
         model = Service
         fields = ['id', 'title', 'slug', 'description', 'icon', 'price',
                   'is_active', 'order', 'duration']
+        extra_kwargs = {
+            'description': {'required': False, 'allow_blank': True},
+            'price': {'required': False, 'allow_blank': True},
+            'icon': {'required': False, 'allow_blank': True},
+            'duration': {'required': False, 'allow_blank': True},
+        }
 
 
 class GalleryImageSerializer(serializers.ModelSerializer):
