@@ -196,7 +196,7 @@ def run():
     # Create Site Settings
     site = SiteSettings(
         site_name='Memories Photography',
-        tagline='Capturing Moments, Creating Memories.',
+        tagline='Your Memories Make With Me',
         primary_email='hello@memoriesphotography.in',
         primary_phone='+91-98765 43210',
         address='Trichy, Tamil Nadu, India',

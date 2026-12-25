@@ -30,7 +30,7 @@ const About = () => {
             </h1>
 
             <p className="about-mockup-tagline">
-              Capturing Moments, Creating Memories.
+              Your Memories Make With Me
             </p>
             <div className="about-tagline-bar" />
 

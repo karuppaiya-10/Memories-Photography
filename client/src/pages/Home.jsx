@@ -11,7 +11,7 @@ const Home = () => {
   usePageSEO({
     title: 'Memories Photography Trichy | Wedding & Candid Photography',
     description:
-      'Memories Photography Trichy offers luxury Wedding Photography in Trichy, Candid Photography, Pre-Wedding Photography, and cinematic storytelling across Tamil Nadu.',
+      'Your Memories Make With Me. Memories Photography Trichy offers Wedding Photography in Trichy, Candid Photography, Pre-Wedding Photography, and events across Tamil Nadu.',
     canonicalPath: '/',
   });
 
@@ -48,7 +48,7 @@ const Home = () => {
             )}
           </h1>
           <p className="hero-tagline">
-            {siteSettings?.tagline || 'Capturing Moments, Creating Memories.'}
+            {siteSettings?.tagline || 'Your Memories Make With Me'}
           </p>
           <p className="hero-text">
             {photographer?.location || 'Trichy, Tamil Nadu'} &#8226; Premium Cinematographic Photography

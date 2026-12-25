@@ -87,7 +87,7 @@ const AdminLayout = () => {
         <div className="admin-sidebar-footer-artwork">
           <img
             src="/images/admin-sidebar-temple.jpg"
-            alt="Capturing Moments. Creating Memories."
+            alt="Your Memories Make With Me"
             className="admin-sidebar-temple-img"
           />
         </div>

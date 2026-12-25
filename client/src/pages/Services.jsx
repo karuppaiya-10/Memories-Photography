@@ -425,7 +425,7 @@ const Services = () => {
         {/* Minimal Signature Footer */}
         <footer className="services-brand-signature">
           <span className="services-sig-name">Memories Photography</span>
-          <p className="services-sig-tagline">Capturing Moments, Creating Memories.</p>
+          <p className="services-sig-tagline">Your Memories Make With Me</p>
         </footer>
       </div>
     </div>

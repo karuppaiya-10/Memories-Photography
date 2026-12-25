@@ -9,7 +9,7 @@ const Footer = () => {
           <div className="footer-brand-col">
             <img src="/images/logo.png" alt="Memories Photography" className="footer-logo" />
             <div className="footer-tagline">Trichy, Tamil Nadu, India</div>
-            <div className="footer-tagline-desc">Capturing Moments, Creating Memories.</div>
+            <div className="footer-tagline-desc">Your Memories Make With Me</div>
           </div>
 
           <div className="footer-col">
