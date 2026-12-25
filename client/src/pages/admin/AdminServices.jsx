@@ -88,11 +88,11 @@ const AdminServices = () => {
     setLoading(true);
     setError('');
     try {
-      const res = await api.get('/admin/services/?page_size=50');
+      const res = await api.get('/admin/services/?page_size=500');
       const data = res.data.results || res.data;
       const list = Array.isArray(data) ? data : [];
-      // Sort in ascending order
-      list.sort((a, b) => (a.order || 0) - (b.order || 0));
+      // Sort in ascending order matching PublicServiceListView (order, id)
+      list.sort((a, b) => ((a.order || 0) - (b.order || 0)) || (a.id - b.id));
       setServices(list);
       if (openNewModal) {
         setFormData({
@@ -234,13 +234,13 @@ const AdminServices = () => {
         setServices((prev) =>
           prev
             .map((s) => (s.id === editingService.id ? res.data : s))
-            .sort((a, b) => (a.order || 0) - (b.order || 0))
+            .sort((a, b) => ((a.order || 0) - (b.order || 0)) || (a.id - b.id))
         );
         showNotification(`Service "${payload.title}" and price updated successfully!`);
       } else {
         const res = await api.post('/admin/services/', payload);
         setServices((prev) =>
-          [...prev, res.data].sort((a, b) => (a.order || 0) - (b.order || 0))
+          [...prev, res.data].sort((a, b) => ((a.order || 0) - (b.order || 0)) || (a.id - b.id))
         );
         showNotification(`New service "${payload.title}" created successfully!`);
       }

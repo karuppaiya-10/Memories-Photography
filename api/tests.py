@@ -211,3 +211,58 @@ class ServiceAdminAndPublicAPITest(APITestCase):
         }, format='json')
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('slug', res.data)
+
+    def test_edit_deactivate_and_delete_service_reflected_publicly(self):
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f'Token {self.token.key}')
+
+        # 1. Create
+        create_res = client.post('/api/admin/services/', {
+            'title': 'Mehndi Photography',
+            'slug': 'mehndi-photography',
+            'description': 'Vibrant mehndi coverage',
+            'price': 'Starting from ₹22,000',
+            'duration': '4 Hours',
+            'icon': 'candid',
+            'order': 15,
+            'is_active': True,
+        }, format='json')
+        self.assertEqual(create_res.status_code, status.HTTP_201_CREATED)
+        svc_id = create_res.data['id']
+
+        pub = APIClient().get('/api/services-list/?page_size=500')
+        self.assertEqual(pub.status_code, status.HTTP_200_OK)
+        self.assertIn('no-store', pub.get('Cache-Control', ''))
+        self.assertEqual([s['title'] for s in pub.data['results']], ['Mehndi Photography'])
+
+        # 2. Edit
+        edit_res = client.put(f'/api/admin/services/{svc_id}/', {
+            'title': 'Mehndi & Sangeet Photography',
+            'slug': 'mehndi-photography',
+            'description': 'Updated evening coverage',
+            'price': 'Starting from ₹28,000',
+            'duration': '5 Hours',
+            'icon': 'candid',
+            'order': 15,
+            'is_active': True,
+        }, format='json')
+        self.assertEqual(edit_res.status_code, status.HTTP_200_OK)
+
+        pub = APIClient().get('/api/services-list/?page_size=500')
+        self.assertEqual(pub.data['results'][0]['title'], 'Mehndi & Sangeet Photography')
+        self.assertEqual(pub.data['results'][0]['price'], 'Starting from ₹28,000')
+
+        # 3. Soft hide (is_active=False) -> hidden publicly, retained in admin
+        hide_res = client.patch(f'/api/admin/services/{svc_id}/', {'is_active': False}, format='json')
+        self.assertEqual(hide_res.status_code, status.HTTP_200_OK)
+        pub = APIClient().get('/api/services-list/?page_size=500')
+        self.assertEqual(pub.data['results'], [])
+        admin_list = client.get('/api/admin/services/?page_size=500')
+        self.assertEqual(len(admin_list.data['results']), 1)
+
+        # 4. Permanent delete -> removed from DB and public API
+        del_res = client.delete(f'/api/admin/services/{svc_id}/')
+        self.assertEqual(del_res.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Service.objects.filter(id=svc_id).exists())
+        pub = APIClient().get('/api/services-list/?page_size=500')
+        self.assertEqual(pub.data['results'], [])

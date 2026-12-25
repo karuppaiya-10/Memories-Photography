@@ -2,6 +2,8 @@ from rest_framework import viewsets, permissions, status, generics
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from django.contrib.auth import authenticate
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from rest_framework.authtoken.models import Token
 from django.db.models import Count
 from .models import (
@@ -78,9 +80,9 @@ class StandardPagination(PageNumberPagination):
 
 
 class ServicePagination(PageNumberPagination):
-    page_size = 50
+    page_size = 100
     page_size_query_param = 'page_size'
-    max_page_size = 100
+    max_page_size = 500
 
 
 # Admin API Views
@@ -151,6 +153,7 @@ class PublicGalleryViewSet(viewsets.ReadOnlyModelViewSet):
         return qs
 
 
+@method_decorator(never_cache, name='dispatch')
 class PublicServiceListView(generics.ListAPIView):
     serializer_class = ServiceSerializer
     permission_classes = [permissions.AllowAny]

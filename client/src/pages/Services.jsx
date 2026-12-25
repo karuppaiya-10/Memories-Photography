@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/client';
 import { usePageSEO } from '../hooks/usePageSEO';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 // Minimalist scalable SVG Icons matching the mockup
 const ServiceIcon = ({ type }) => {
@@ -165,123 +166,80 @@ const formatServicePrice = (rawPrice) => {
   return `₹${cleaned}`;
 };
 
-const servicesData = [
-  {
-    id: '01',
-    title: 'Wedding Photography',
-    description: 'Timeless wedding moments captured with a perfect blend of candid and traditional photography.',
-    price: '₹XX,XXX',
+const SERVICE_MEDIA_BY_SLUG = {
+  'wedding-photography': {
     img: '/images/services/01-wedding-photography.jpg',
-    iconType: 'camera'
+    iconType: 'camera',
   },
-  {
-    id: '02',
-    title: 'Wedding Videography',
-    description: 'Cinematic wedding films that bring your special moments back to life.',
-    price: '₹XX,XXX',
+  'wedding-videography': {
     img: '/images/services/02-wedding-videography.jpg',
-    iconType: 'video'
+    iconType: 'video',
   },
-  {
-    id: '03',
-    title: 'Pre-Wedding Photography',
-    description: 'Creative and romantic couple sessions designed around your story.',
-    price: '₹XX,XXX',
+  'pre-wedding-photography': {
     img: '/images/services/03-pre-wedding-photography.jpg',
-    iconType: 'users'
+    iconType: 'users',
   },
-  {
-    id: '04',
-    title: 'Engagement Photography',
-    description: 'Beautifully capture the excitement and emotions of your engagement.',
-    price: '₹XX,XXX',
+  'engagement-photography': {
     img: '/images/services/04-engagement-photography.jpg',
-    iconType: 'ring'
+    iconType: 'ring',
   },
-  {
-    id: '05',
-    title: 'Birthday Photography',
-    description: 'Fun, vibrant photography for birthdays and unforgettable celebrations.',
-    price: '₹XX,XXX',
+  'birthday-photography': {
     img: '/images/services/05-birthday-photography.jpg',
-    iconType: 'cake'
+    iconType: 'cake',
   },
-  {
-    id: '06',
-    title: 'Baby Photoshoot',
-    description: 'Natural and adorable portraits capturing precious childhood moments.',
-    price: '₹XX,XXX',
+  'baby-photoshoot': {
     img: '/images/services/06-baby-photoshoot.jpg',
-    iconType: 'baby'
+    iconType: 'baby',
   },
-  {
-    id: '07',
-    title: 'Maternity Photoshoot',
-    description: 'Elegant maternity portraits celebrating the beautiful journey of motherhood.',
-    price: '₹XX,XXX',
+  'maternity-photoshoot': {
     img: '/images/services/07-maternity-photoshoot.jpg',
-    iconType: 'heart'
+    iconType: 'heart',
   },
-  {
-    id: '08',
-    title: 'Outdoor Photoshoot',
-    description: 'Creative portraits captured in beautiful outdoor locations.',
-    price: '₹XX,XXX',
+  'outdoor-photoshoot': {
     img: '/images/services/08-outdoor-photoshoot.jpg',
-    iconType: 'mountain'
+    iconType: 'mountain',
   },
-  {
-    id: '09',
-    title: 'Indoor Studio Photoshoot',
-    description: 'Professional studio portraits with controlled lighting and premium setups.',
-    price: '₹XX,XXX',
+  'indoor-studio-photoshoot': {
     img: '/images/services/09-indoor-studio-photoshoot.jpg',
-    iconType: 'studio'
+    iconType: 'studio',
   },
-  {
-    id: '10',
-    title: 'Candid Photography',
-    description: 'Authentic, unscripted moments captured naturally as they happen.',
-    price: '₹XX,XXX',
+  'candid-photography': {
     img: '/images/services/10-candid-photography.jpg',
-    iconType: 'candid'
+    iconType: 'candid',
   },
-  {
-    id: '11',
-    title: 'Traditional Photography',
-    description: 'Classic photography focused on important rituals, family moments, and celebrations.',
-    price: '₹XX,XXX',
+  'traditional-photography': {
     img: '/images/services/11-traditional-photography.jpg',
-    iconType: 'traditional'
+    iconType: 'traditional',
   },
-  {
-    id: '12',
-    title: 'Event Photography',
-    description: 'Complete photography coverage for events and special occasions.',
-    price: '₹XX,XXX',
+  'event-photography': {
     img: '/images/services/12-event-photography.jpg',
-    iconType: 'calendar'
+    iconType: 'calendar',
   },
-  {
-    id: '13',
-    title: 'Drone Photography',
-    description: 'Stunning aerial perspectives for weddings, events, and outdoor productions.',
-    price: '₹XX,XXX',
+  'drone-photography': {
     img: '/images/services/13-drone-photography.jpg',
-    iconType: 'drone'
+    iconType: 'drone',
   },
-  {
-    id: '14',
-    title: 'Product Photography',
-    description: 'Professional product images designed to showcase your products beautifully.',
-    price: '₹XX,XXX',
+  'product-photography': {
     img: '/images/services/14-product-photography.jpg',
-    iconType: 'box'
-  }
-];
+    iconType: 'box',
+  },
+};
+
+const getServiceMedia = (service) => {
+  const slugKey = (service.slug || '').toLowerCase().trim();
+  const titleSlugKey = normalizeSlugKey(service.title || '');
+  const matchedMedia = SERVICE_MEDIA_BY_SLUG[slugKey] || SERVICE_MEDIA_BY_SLUG[titleSlugKey];
+
+  return {
+    img: matchedMedia ? matchedMedia.img : getFallbackImage(service.icon, service.title),
+    iconType: (service.icon || matchedMedia?.iconType || 'camera').toLowerCase().trim(),
+  };
+};
 
 const Services = () => {
-  const [services, setServices] = useState(servicesData);
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   usePageSEO({
     title: 'Photography Services & Packages | Memories Photography Trichy',
@@ -290,50 +248,38 @@ const Services = () => {
     canonicalPath: '/services',
   });
 
-  useEffect(() => {
-    api.get('/services-list/?page_size=100')
-      .then((res) => {
-        const data = res.data.results || res.data;
-        if (Array.isArray(data) && data.length > 0) {
-          const matchedIds = new Set();
+  const fetchServices = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api.get('/services-list/?page_size=500');
+      const data = res.data?.results ?? res.data;
+      const list = Array.isArray(data) ? data : [];
 
-          const updatedBase = servicesData.map((item) => {
-            const expectedSlug = normalizeSlugKey(item.title);
-            const match = data.find(
-              (d) =>
-                (d.title && d.title.toLowerCase().trim() === item.title.toLowerCase().trim()) ||
-                (d.slug && d.slug.toLowerCase().trim() === expectedSlug)
-            );
-            if (match) {
-              matchedIds.add(match.id);
-              return {
-                ...item,
-                title: match.title || item.title,
-                price: match.price ? match.price.replace(/^Starting from\s*/i, '').trim() : item.price,
-                description: match.description || item.description,
-              };
-            }
-            return item;
-          });
-
-          const addedServices = data
-            .filter((d) => !matchedIds.has(d.id))
-            .map((d) => ({
-              id: `db-${d.id}`,
-              title: d.title,
-              description: d.description || 'Custom photography package tailored to your special moments.',
-              price: formatServicePrice(d.price),
-              img: getFallbackImage(d.icon, d.title),
-              iconType: (d.icon || 'camera').toLowerCase().trim(),
-            }));
-
-          setServices([...updatedBase, ...addedServices]);
-        }
-      })
-      .catch(() => {
-        // Fallback gracefully to default servicesData
+      const mapped = list.map((d) => {
+        const media = getServiceMedia(d);
+        return {
+          id: d.id,
+          title: d.title,
+          description: d.description || 'Custom photography package tailored to your special moments.',
+          price: formatServicePrice(d.price),
+          duration: d.duration || '',
+          img: media.img,
+          iconType: media.iconType,
+        };
       });
+      setServices(mapped);
+    } catch (err) {
+      setServices([]);
+      setError('Unable to load services right now. Please try again in a moment.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchServices();
+  }, [fetchServices]);
 
   return (
     <div className="page services-page">
@@ -364,41 +310,89 @@ const Services = () => {
           />
         </header>
 
-        {/* 4-Column Grid of 14 Service Cards + 1 Spanning CTA */}
-        <section className="services-mockup-grid">
-          {services.map((item) => (
-            <article key={item.id} className="service-mockup-card">
-              <div className="service-card-thumbnail-wrap">
-                <img src={item.img} alt={`${item.title} services by Memories Photography Trichy`} loading="lazy"/>
+        {/* 4-Column Grid of Dynamic Active Services + Spanning CTA */}
+        {loading ? (
+          <div style={{ position: 'relative', zIndex: 2, padding: '48px 24px', display: 'flex', justifyContent: 'center' }}>
+            <LoadingSpinner />
+          </div>
+        ) : (
+          <section className="services-mockup-grid">
+            {error && (
+              <div
+                style={{
+                  gridColumn: '1 / -1',
+                  background: 'rgba(17, 17, 17, 0.78)',
+                  border: '1px solid rgba(255, 59, 48, 0.4)',
+                  borderRadius: '8px',
+                  padding: '24px',
+                  textAlign: 'center',
+                  color: '#ff6b6b',
+                }}
+                role="alert"
+              >
+                <p style={{ margin: '0 0 14px 0', fontSize: '0.95rem' }}>{error}</p>
+                <button
+                  type="button"
+                  onClick={fetchServices}
+                  className="service-card-book-action"
+                  style={{ cursor: 'pointer' }}
+                >
+                  Retry
+                </button>
               </div>
+            )}
 
-              <div className="service-card-header-row">
-                <span className="service-card-icon-symbol">
-                  <ServiceIcon type={item.iconType} />
-                </span>
-                <h3 className="service-card-heading">{item.title}</h3>
+            {!error && services.length === 0 && (
+              <div
+                style={{
+                  gridColumn: '1 / -1',
+                  background: 'rgba(17, 17, 17, 0.72)',
+                  border: '1px solid rgba(212, 163, 89, 0.25)',
+                  borderRadius: '8px',
+                  padding: '32px 24px',
+                  textAlign: 'center',
+                  color: '#cccccc',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.95rem' }}>
+                  No photography services are currently published. Please contact us directly for a custom package.
+                </p>
               </div>
+            )}
 
-              <p className="service-card-info-desc">
-                {item.description}
-              </p>
-
-              <div className="service-card-bottom-bar">
-                <div className="service-card-price-group">
-                  <span className="price-sub-label">Starting from</span>
-                  <span className="price-main-val">
-                    {formatServicePrice(item.price)}
-                  </span>
+            {services.map((item) => (
+              <article key={item.id} className="service-mockup-card">
+                <div className="service-card-thumbnail-wrap">
+                  <img src={item.img} alt={`${item.title} services by Memories Photography Trichy`} loading="lazy" />
                 </div>
-                <Link to="/contact" className="service-card-book-action">
-                  Book Now
-                </Link>
-              </div>
-            </article>
-          ))}
 
-          {/* Spanning 2-Column CTA Banner Card (Row 4, Columns 3 & 4) */}
-          <div className="services-cta-span-card">
+                <div className="service-card-header-row">
+                  <span className="service-card-icon-symbol">
+                    <ServiceIcon type={item.iconType} />
+                  </span>
+                  <h3 className="service-card-heading">{item.title}</h3>
+                </div>
+
+                <p className="service-card-info-desc">
+                  {item.description}
+                </p>
+
+                <div className="service-card-bottom-bar">
+                  <div className="service-card-price-group">
+                    <span className="price-sub-label">Starting from</span>
+                    <span className="price-main-val">
+                      {item.price}
+                    </span>
+                  </div>
+                  <Link to="/contact" className="service-card-book-action">
+                    Book Now
+                  </Link>
+                </div>
+              </article>
+            ))}
+
+            {/* Spanning 2-Column CTA Banner Card */}
+            <div className="services-cta-span-card">
             <img
               src="/images/services-cta-banner.jpg"
               alt="Through Our Lens"
@@ -425,7 +419,8 @@ const Services = () => {
               </Link>
             </div>
           </div>
-        </section>
+          </section>
+        )}
 
         {/* Minimal Signature Footer */}
         <footer className="services-brand-signature">
