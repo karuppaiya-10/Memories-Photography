@@ -48,7 +48,7 @@ const Home = () => {
             )}
           </h1>
           <p className="hero-tagline">
-            {siteSettings?.tagline || 'Capturinf Moments, Creating Memories.'}
+            {siteSettings?.tagline || 'Capturing Moments, Creating Memories.'}
           </p>
           <p className="hero-text">
             {photographer?.location || 'Trichy, Tamil Nadu'} &#8226; Premium Cinematographic Photography
