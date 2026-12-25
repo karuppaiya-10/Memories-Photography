@@ -1940,9 +1940,11 @@
 .contact-container {
   position: relative;
   z-index: 2;
+  width: 100%;
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 24px;
+  box-sizing: border-box;
 }
 
 /* Top Hero Header */
@@ -2031,7 +2033,7 @@
 /* 4 Quick Contact Info Cards */
 .contact-quick-cards-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 48px;
 }
@@ -2047,6 +2049,9 @@
   gap: 14px;
   text-decoration: none;
   transition: all 0.3s ease;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .contact-info-card:hover {
@@ -2077,6 +2082,8 @@
 .contact-info-card-content {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -2422,8 +2429,15 @@ select.contact-input-field option {
     padding-bottom: 30px;
   }
   .contact-quick-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+  .contact-card-val {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
   }
   .contact-main-grid {
     grid-template-columns: 1fr;
@@ -2468,30 +2482,35 @@ select.contact-input-field option {
     line-height: 1.45;
   }
   .contact-quick-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
     margin-bottom: 18px;
   }
   .contact-info-card {
-    padding: 8px 10px;
-    gap: 8px;
+    padding: 10px 12px;
+    gap: 10px;
     border-radius: 6px;
   }
   .contact-info-card-icon {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
   }
   .contact-info-card-icon svg {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
   }
   .contact-card-label {
-    font-size: 0.58rem;
-    letter-spacing: 0.12em;
-    margin-bottom: 1px;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 2px;
   }
   .contact-card-val {
-    font-size: 0.72rem;
+    font-size: 0.78rem;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
   }
   .contact-main-grid {
     gap: 14px;
@@ -2573,7 +2592,7 @@ select.contact-input-field option {
 
 @media (max-width: 360px) {
   .contact-quick-cards-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
